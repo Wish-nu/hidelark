@@ -1,6 +1,8 @@
 "use strict";
 // Notes are kept in memory only, one per open tab, and are gone when the tab closes.
 const pages = new Map();
+// The start page's list: every site name since the browser opened. Also in memory only.
+let session = emptyPage("");
 const everything = { urls: ["<all_urls>"] };
 
 function pageFor(details) {
@@ -38,7 +40,9 @@ browser.webRequest.onHeadersReceived.addListener(async details => {
   if (!proxy && !(security && security.usedPrivateDns)) {
     repeated = await askAgain(new URL(details.url).hostname);
   }
-  addRequest(page, describeRequest(details, security, repeated), details.type === "main_frame");
+  const request = describeRequest(details, security, repeated);
+  addRequest(page, request, details.type === "main_frame");
+  addRequest(session, request, false);
   showCount(details.tabId, page);
 }, everything, ["blocking"]);
 
@@ -46,6 +50,7 @@ browser.webRequest.onErrorOccurred.addListener(details => {
   const page = pageFor(details);
   if (page && /TRACKING|SOCIALTRACKING|FINGERPRINTING|CRYPTOMINING|EMAILTRACKING/.test(details.error)) {
     addBlocked(page, details.url);
+    addBlocked(session, details.url);
   }
 }, everything);
 
@@ -60,8 +65,24 @@ function showCount(tabId, page) {
 }
 
 browser.runtime.onMessage.addListener(message => {
+  if (message.forget) session = emptyPage("");
+  if (message.session || message.forget) return Promise.resolve(overview(session));
   const page = pages.get(message.tabId);
   if (!page || !page.main) return Promise.resolve(null);
   const summary = summarise(page);
   return Promise.resolve({ ...summary, rows: explain(summary) });
+});
+
+// Put the name on every window, so the taskbar tells it apart from an ordinary Firefox.
+const nameWindow = ({ id }) => browser.windows.update(id, { titlePreface: "Hidelark: " }).catch(() => {});
+browser.windows.onCreated.addListener(nameWindow);
+browser.windows.getAll().then(all => all.forEach(nameWindow));
+
+// Firefox opens its own home page before it has read a new or updated add-on, so replace that once.
+browser.runtime.onInstalled.addListener(async () => {
+  for (const tab of await browser.tabs.query({ active: true })) {
+    if (/^about:(home|newtab|blank|welcome)$/.test(tab.url)) {
+      browser.tabs.update(tab.id, { url: "start.html", loadReplace: true }).catch(() => {});
+    }
+  }
 });

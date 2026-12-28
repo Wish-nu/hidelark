@@ -18,6 +18,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# The folder keeps its name from before Hidelark had one, so nobody loses their profile.
 # Not a hidden folder: Ubuntu's snap version of Firefox cannot open those.
 DEFAULT_PROFILE = Path.home() / "PrivacyBrowser" / "profile"
 
@@ -108,7 +109,7 @@ def complain(message):
         print(message, file=sys.stderr)
     elif os.name == "nt":  # started from the desktop shortcut, so there is no terminal
         import ctypes
-        ctypes.windll.user32.MessageBoxW(None, message, "Privacy browser", 0x10)
+        ctypes.windll.user32.MessageBoxW(None, message, "Hidelark", 0x10)
 
 
 def windowless_python():
@@ -121,8 +122,13 @@ def make_shortcut(arguments):
     """Put a shortcut on the Windows desktop. It starts the browser with these arguments."""
     script = """$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$path = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Privacy Browser.lnk'
-$link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
+$desktop = [Environment]::GetFolderPath('Desktop')
+$shell = New-Object -ComObject WScript.Shell
+# Hidelark was called Privacy Browser before. Remove the shortcut made under that name.
+$old = Join-Path $desktop 'Privacy Browser.lnk'
+if ((Test-Path $old) -and $shell.CreateShortcut($old).Arguments -like '*browser.py*') { Remove-Item $old }
+$path = Join-Path $desktop 'Hidelark.lnk'
+$link = $shell.CreateShortcut($path)
 $link.TargetPath = $env:PB_TARGET
 $link.Arguments = $env:PB_ARGUMENTS
 $link.WorkingDirectory = $env:PB_FOLDER
@@ -160,7 +166,7 @@ def serve_fingerprint_check():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("url", nargs="?", default="about:blank")
+    parser.add_argument("url", nargs="?", help="a page to open, instead of the start page")
     parser.add_argument("--firefox", help="path to Firefox, if it is not found by itself")
     parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
     parser.add_argument("--allow-dns-fallback", action="store_true",
@@ -202,17 +208,17 @@ def main():
         try:
             install_addon(profile)
         except PermissionError:
-            complain("Close the privacy browser first, then start it again to update it.")
+            complain("Close Hidelark first, then start it again to update it.")
             return 1
         prefs.update(ADDON_PREFS)
     else:
-        print("The provider button is off: this Firefox only accepts add-ons signed by Mozilla. "
+        print("The provider button and the start page are off: this Firefox only accepts add-ons signed by Mozilla. "
               "The README shows how to get it.")
     write_profile(profile, prefs)
-    url = args.url
+    url = args.url  # with no address, Firefox opens its home page, which the add-on sets
     if args.check_fingerprint:
         url = serve_fingerprint_check()
-    process = subprocess.Popen([firefox, "--profile", str(profile), url])
+    process = subprocess.Popen([firefox, "--profile", str(profile), *([url] if url else [])])
     if args.check_fingerprint:
         # On Windows, firefox.exe starts the real browser and ends at once, so waiting for it
         # would stop the check page straight away. Wait for the user instead.

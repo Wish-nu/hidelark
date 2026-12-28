@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Start page</title>
+<link rel="icon" href="eye.svg">
+<link rel="stylesheet" href="start.css">
+<main>
+  <form id="search" role="search">
+    <input id="query" type="text" aria-label="Search or type an address" placeholder="Search or type an address" autocomplete="off" spellcheck="false" autofocus>
+    <label>with <select id="engine"></select></label>
+    <button>Search</button>
+  </form>
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="mine" aria-label="Your sites">
+    <ul id="sites"></ul>
+    <div class="actions">
+      <button type="button" id="add" class="quiet">Add a site</button>
+      <button type="button" id="edit" class="quiet" aria-pressed="false">Remove sites</button>
+      <button type="button" id="choose" class="quiet">Choose a picture</button>
+      <button type="button" id="plain" class="quiet" hidden>Remove picture</button>
+      <input id="file" type="file" accept="image/*" hidden>
+    </div>
+    <form id="new-site" hidden>
+      <label>Address <input id="address" type="text" placeholder="wikipedia.org" autocomplete="off" spellcheck="false" required></label>
+      <label>Name <input id="name" type="text" maxlength="30" autocomplete="off"></label>
+      <button>Add site</button>
+      <button type="button" id="cancel" class="quiet">Cancel</button>
+    </form>
+  </section>
+
+  <section id="seen" aria-labelledby="count">
+    <h1 id="count"></h1>
+    <p id="blocked"></p>
+    <ul id="names"></ul>
+    <div class="actions" id="controls">
+      <button type="button" id="more" class="quiet" hidden></button>
+      <button type="button" id="toggle" class="quiet"></button>
+      <button type="button" id="forget" class="quiet">Forget this list</button>
+    </div>
+    <p id="note"></p>
+  </section>
+</main>
+<script src="input.js"></script>
+<script src="start.js"></script>
+</html>

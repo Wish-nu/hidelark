@@ -65,12 +65,12 @@ def addon_address(control):
     script = f'return WebExtensionPolicy.getByID("{browser.ADDON_ID}").mozExtensionHostname'
     name = control.call("WebDriver:ExecuteScript", script=script, args=[])["value"]
     control.call("Marionette:SetContext", value="content")
-    return f"moz-extension://{name}/popup.html"
+    return f"moz-extension://{name}/"
 
 
 def ask_addon(control, address, site, picture):
     """Open the button's panel for a site and read what it tells the user."""
-    open_tab(control, f"{address}?site={site}")
+    open_tab(control, f"{address}popup.html?site={site}")
     script = """for (const row of document.querySelectorAll("details")) row.open = true;
         const list = id => [...document.querySelectorAll(id + " li")].map(li => li.innerText.split("\\n")[0]);
         return {site: document.querySelector("#site").textContent,
@@ -88,6 +88,18 @@ def ask_addon(control, address, site, picture):
     element = control.call("WebDriver:FindElement", using="css selector", value="main")["value"]
     image = control.call("WebDriver:TakeScreenshot", id=list(element.values())[0], full=False)["value"]
     picture.write_bytes(base64.b64decode(image))
+    return answer
+
+
+def read_start_page(control, address, picture):
+    """What the start page says about everything since the browser opened."""
+    open_tab(control, f"{address}start.html")
+    time.sleep(1)
+    answer = control.call("WebDriver:ExecuteScript", args=[], script="""return {
+        names: Object.fromEntries([...document.querySelectorAll("#names li")].map(li =>
+          [li.textContent, li.className === "covered" ? "Hidden" : "Readable"])),
+        blocked: document.querySelector("#blocked").title.split("\\n").filter(Boolean)};""")["value"]
+    picture.write_bytes(base64.b64decode(control.call("WebDriver:TakeScreenshot", full=False)["value"]))
     return answer
 
 
@@ -140,6 +152,9 @@ def main():
                 result["button"] = ask_addon(control, address, host,
                                               output.parent / f"button-{host}.png")
             results.append(result)
+        if addon:
+            start = read_start_page(control, address, output.parent / "start-page.png")
+            (output.parent / "start.json").write_text(json.dumps(start, indent=2))
         control.call("Marionette:Quit", flags=["eForceQuit"])
         process.wait(15)
     finally:

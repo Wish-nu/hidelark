@@ -53,3 +53,16 @@ test("the server address is always reported as visible without a proxy", () => {
   assert.equal(row.answer, "203.0.113.1");
   assert.ok(row.leaks);
 });
+
+test("the start page lists each name once, newest first, and a leak is not forgotten", () => {
+  const session = view.emptyPage("");
+  view.addRequest(session, request("https://leaks.test/", null), false);
+  view.addRequest(session, request("https://covered.test/", all), false);
+  view.addRequest(session, request("https://leaks.test/", all), false);
+  view.addBlocked(session, "https://tracker.test/a.js");
+  view.addBlocked(session, "https://tracker.test/b.js");
+  assert.deepEqual(view.overview(session), {
+    names: [{ host: "covered.test", readable: false }, { host: "leaks.test", readable: true }],
+    blocked: ["tracker.test"],
+  });
+});

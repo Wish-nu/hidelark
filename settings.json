@@ -72,6 +72,7 @@
       "toolkit.telemetry.enabled": false,
       "app.shield.optoutstudies.enabled": false,
       "app.normandy.enabled": false,
+      "browser.startup.homepage_override.mstone": "ignore",
       "browser.newtabpage.activity-stream.showSponsored": false,
       "browser.newtabpage.activity-stream.showSponsoredTopSites": false,
       "browser.newtabpage.activity-stream.telemetry": false,

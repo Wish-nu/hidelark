@@ -119,7 +119,7 @@ def test_button_is_installed_where_firefox_allows_it(tmp_path):
 @unix_only
 def test_signing_check_stays_on_in_ordinary_firefox(tmp_path):
     result = start(fake_firefox(tmp_path, "release"), tmp_path / "p")
-    assert "button is off" in result.stdout
+    assert "start page are off" in result.stdout
     assert not (tmp_path / "p" / "extensions").exists()
     assert "signatures.required" not in (tmp_path / "p" / "user.js").read_text()
 
@@ -175,7 +175,7 @@ def test_button_file_is_left_alone_when_nothing_changed(tmp_path):
 @pytest.mark.skipif(os.name != "nt", reason="needs Windows")
 def test_shortcut_starts_the_browser_without_a_terminal(tmp_path):
     assert browser.make_shortcut(["--profile", str(tmp_path / "a folder")]) == 0
-    read = """$path = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Privacy Browser.lnk'
+    read = """$path = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hidelark.lnk'
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
         $link.TargetPath; $link.Arguments; $link.IconLocation"""
     target, arguments, icon = subprocess.run(["powershell", "-NoProfile", "-Command", read],

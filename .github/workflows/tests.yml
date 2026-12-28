@@ -17,7 +17,7 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install pytest
       - run: python -m pytest -q tests
-      - run: node --test tests/compare.test.js tests/view.test.js
+      - run: node --test tests/compare.test.js tests/input.test.js tests/view.test.js
       - name: Double-click the shortcut twice
         if: runner.os == 'Windows'
         run: ./tests/shortcut.ps1

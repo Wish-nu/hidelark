@@ -62,6 +62,12 @@ def check_button(folder):
         checked += 1
         if address not in capture["addresses"]:
             wrong.append(f"{site}: address {address} is not in the recording")
+    start = json.loads((folder / "start.json").read_text())
+    for name, said in start["names"].items():
+        checked += 1
+        readable = name in lookups | names or name in pages
+        if (said == "Readable") != readable:
+            wrong.append(f"{name}: start page said {said}, recording says readable={readable}")
     return checked, wrong
 
 

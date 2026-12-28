@@ -1,22 +1,47 @@
 {
   "manifest_version": 2,
-  "name": "What my provider sees",
-  "version": "1.1",
-  "description": "Shows what your internet provider can read about the page you are on. Reports nothing to anyone.",
+  "name": "Hidelark",
+  "version": "1.2",
+  "description": "A private start page, and a button that shows what your internet provider can read. Reports nothing to anyone.",
   "browser_specific_settings": {
     "gecko": {
       "id": "provider-view@privacy-browser.local",
       "strict_min_version": "140.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
-  "permissions": ["webRequest", "webRequestBlocking", "dns", "<all_urls>"],
-  "background": { "scripts": ["view.js", "background.js"] },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "dns",
+    "search",
+    "tabs",
+    "storage",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "view.js",
+      "background.js"
+    ]
+  },
   "browser_action": {
     "default_title": "What my provider sees",
     "default_popup": "popup.html",
     "default_icon": "eye.svg",
     "default_area": "navbar"
   },
-  "icons": { "48": "eye.svg" }
+  "icons": {
+    "48": "eye.svg"
+  },
+  "chrome_url_overrides": {
+    "newtab": "start.html"
+  },
+  "chrome_settings_overrides": {
+    "homepage": "start.html"
+  }
 }

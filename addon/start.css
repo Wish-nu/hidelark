@@ -1,0 +1,63 @@
+@font-face { font-family: "Atkinson Next"; src: url("atkinson-next.woff2") format("woff2"); font-weight: 200 800; }
+/* Paper is what the provider can read. Ink is what stays covered. */
+:root { color-scheme: light; --field: #1f5a4b; --ink: #08211a; --paper: #f3f6ef; --mist: #c3d8cd; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--field); color: var(--paper); font: 1rem/1.5 "Atkinson Next", system-ui, sans-serif; }
+main { max-width: 66rem; min-height: 100vh; margin: 0 auto; padding: clamp(1.5rem, 9vh, 6rem) clamp(1rem, 4vw, 3rem) 2rem; display: flex; flex-direction: column; }
+ul { list-style: none; margin: 0; padding: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+
+#search { display: flex; align-items: center; background: var(--paper); color: var(--ink); border-radius: 6px; }
+#search:focus-within { box-shadow: 0 0 0 4px var(--ink); }
+#query { flex: 1; min-width: 0; padding: 1.1rem 1.25rem; border: 0; background: none; color: inherit; font-size: 1.35rem; outline: none; }
+#query::placeholder { color: #55675f; opacity: 1; }
+#search label { white-space: nowrap; color: #3f5149; }
+#engine { max-width: 11rem; padding: .5rem .25rem; border: 0; background: var(--paper); color: var(--ink); font-weight: 600; }
+#search button { align-self: stretch; margin-left: .75rem; padding: 0 1.75rem; border: 0; border-radius: 0 6px 6px 0; background: var(--ink); color: var(--paper); font-weight: 600; }
+#search :focus-visible:not(#query) { outline-color: var(--field); outline-offset: -4px; }
+#search button:focus-visible { outline-color: var(--paper) !important; }
+#problem { margin: .75rem 0 0; font-weight: 600; }
+
+#sites { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 2rem; }
+#sites a, #sites button { display: inline-block; padding: .35rem 0; border: 0; background: none; color: inherit; font-size: 1.2rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--mist); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+#sites a:hover, #sites button:hover { text-decoration-thickness: 3px; }
+#sites button { text-decoration-line: line-through; }
+.actions { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .5rem; }
+.quiet { padding: .35rem 0; border: 0; background: none; color: var(--mist); }
+.quiet:hover { color: var(--paper); text-decoration: underline; text-underline-offset: .3em; }
+#new-site { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-top: 1rem; }
+#new-site input { display: block; width: 15rem; max-width: 100%; padding: .55rem .75rem; border: 0; border-radius: 4px; background: var(--paper); color: var(--ink); }
+#new-site button:not(.quiet) { padding: .55rem 1.1rem; border: 0; border-radius: 4px; background: var(--ink); color: var(--paper); font-weight: 600; }
+#new-site .quiet { padding: .55rem 0; }
+
+#seen { margin-top: auto; padding-top: clamp(2.5rem, 9vh, 6rem); }
+h1 { max-width: 24ch; margin: 0; font-size: clamp(1.75rem, 4vw, 2.9rem); font-weight: 700; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
+#blocked { margin: .75rem 0 0; font-size: 1.1rem; }
+#names { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+#names li { max-width: 100%; padding: .3rem .6rem; overflow-wrap: anywhere; background: var(--paper); color: var(--ink); }
+#names li.covered { background: var(--ink); color: var(--ink); }
+#names li.covered:hover { color: var(--paper); }
+#note { max-width: 70ch; margin: 1rem 0 0; color: var(--mist); font-size: .95rem; }
+
+/* Over a picture, everything written sits on a solid panel, so any picture stays readable. */
+.pictured { background-position: center; background-size: cover; background-attachment: fixed; }
+.pictured main { gap: 1.25rem; }
+.pictured #mine, .pictured #seen, .pictured #problem { padding: 1.25rem 1.5rem; border-radius: 6px; background: var(--field); }
+.pictured #problem { margin: 0; }
+.pictured #mine { align-self: flex-start; max-width: 100%; }
+.pictured #sites { margin-top: 0; }
+.pictured h1 { font-size: 1.6rem; max-width: none; }
+
+@media (max-width: 40rem) {
+  #search { flex-wrap: wrap; }
+  #query { flex-basis: 100%; }
+  #search label { flex: 1; padding: 0 0 .75rem 1.25rem; }
+  #search button { align-self: auto; margin: 0 .75rem .75rem 0; padding: .6rem 1.25rem; border-radius: 4px; }
+}
+@media (forced-colors: active) {
+  #names li { border: 1px solid; }
+  #names li.covered { border-style: dashed; }
+}

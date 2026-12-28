@@ -68,6 +68,13 @@ function summarise(page) {
   };
 }
 
+// Everything the start page shows about the time since the browser opened, newest name first.
+function overview(session) {
+  const names = Object.values(session.hosts)
+    .map(request => ({ host: request.host, readable: isReadable(request) })).reverse();
+  return { names, blocked: [...session.blocked].sort() };
+}
+
 // The rows shown in the panel: a question, a plain answer, whether it leaks, and the reason.
 function explain(summary) {
   const { main } = summary;
@@ -103,5 +110,5 @@ function explain(summary) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { emptyPage, describeRequest, addRequest, addBlocked, summarise, explain };
+  module.exports = { emptyPage, describeRequest, addRequest, addBlocked, summarise, overview, explain };
 }
