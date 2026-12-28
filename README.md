@@ -144,6 +144,7 @@ node --test tests/*.test.js
 |---|---|---|---|
 | Private settings | Lab, Firefox 162 and Developer Edition 163 | One Wikipedia visit recorded, Developer Edition | Not tried |
 | Provider button | Lab, every answer checked, ESR 153 and Developer Edition 163 | Used on real sites, answers not checked one by one | Not tried |
+| Desktop shortcut | Windows only | Made and opened twice on a GitHub test machine, Developer Edition | Windows only |
 | Fingerprint check | Developer Edition 163 | Developer Edition, compared with Chrome | Not tried |
 | `--look-alike` | Developer Edition 163 | Not tried | Not tried |
 | `--allow-dns-fallback` | Settings only, not on a real sign-in page | Not tried | Not tried |
