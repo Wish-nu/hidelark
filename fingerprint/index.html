@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fingerprint check</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+  <h1>Fingerprint check</h1>
+  <p id="verdict">Reading what a website can read. This takes a few seconds.</p>
+  <table hidden>
+    <thead><tr><th>What a website can read</th><th>First site</th><th>Second site</th><th>Result</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="note" hidden>Your browser just opened two test sites on this computer, <b>localhost</b> and <b>127.0.0.1</b>. It treats them as two separate websites. Nothing was sent to the internet.</p>
+</main>
+<script src="compare.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

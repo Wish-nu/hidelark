@@ -1,0 +1,21 @@
+:root { color-scheme: light dark; --ink: #1d2521; --soft: #56605a; --line: #dde2de; --paper: #fff; --leak: #a3341f; --fine: #25633f; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #eceeec; --soft: #a9b2ac; --line: #3b423e; --paper: #1f2421; --leak: #f0967f; --fine: #86cfa3; }
+}
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+main { width: 360px; padding: 16px; box-sizing: border-box; }
+h1 { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 14px; margin: 16px 0 4px; }
+p { margin: 4px 0 12px; color: var(--soft); }
+details { border-top: 1px solid var(--line); }
+summary { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; cursor: pointer; }
+summary:focus-visible { outline: 2px solid var(--fine); outline-offset: 2px; }
+summary::after { content: "Why?"; color: var(--soft); font-size: 12px; text-decoration: underline; }
+details[open] summary::after { content: "Close"; }
+summary span { flex: 1; }
+summary strong { text-align: right; overflow-wrap: anywhere; max-width: 170px; }
+.leaks { color: var(--leak); }
+.fine { color: var(--fine); }
+details p { margin: 0 0 12px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; overflow-wrap: anywhere; }
