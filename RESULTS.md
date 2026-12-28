@@ -1,6 +1,6 @@
 # Results
 
-These are the measurements behind the [privacy browser](README.md), from December 2026. Each section says where the test ran and what it leaves open.
+These are the measurements behind [Hidelark](README.md), from December 2026. Each section says where the test ran and what it leaves open.
 
 ## In the lab: what a provider can read
 
@@ -20,14 +20,14 @@ A closed network on one Linux machine stands in for your computer, your provider
 
 **Limits:** a local server played the part of Quad9. The lab used IPv4 only, one tracker from Firefox's built-in test list, and one site that supports Encrypted Client Hello.
 
-## Does the button tell the truth?
+## Do the button and the start page tell the truth?
 
-The lab compares each answer the button gives with the recording of the same visit.
+The lab compares each answer the button gives, and each name on the start page, with the recording of the same visits.
 
 | Round | Answers checked | Wrong |
 |---|---|---|
-| Ordinary settings | 32 | 0 |
-| Private settings | 28 | 0 |
+| Ordinary settings | 40 | 0 |
+| Private settings | 34 | 0 |
 
 On a real Windows PC, version 1.0 got one wrong. It called Wikipedia's lookup readable when it was not. Version 1.1 fixed it, and the finding below explains why.
 

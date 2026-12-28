@@ -1,6 +1,6 @@
-# Privacy browser
+# Hidelark
 
-Opens the Firefox you already have with private settings, in a separate profile. It comes with a button, a lab and a recording reader that show what an internet provider can still read while you browse.
+A private way to browse. Hidelark opens the Firefox you already have with private settings, in a separate profile. It comes with its own start page, a button, a lab and a recording reader that show what an internet provider can still read while you browse.
 
 On a Windows PC, recorded with Wireshark, Chrome looked up Wikipedia in plain text and this browser did not. The site's name was still readable in both when the connection opened, because Wikipedia does not hide it. [All results and their limits](RESULTS.md)
 
@@ -16,7 +16,7 @@ You need [Firefox](https://www.firefox.com) and Python 3.9 or newer.
 python3 browser.py https://example.org
 ```
 
-On Windows, type `py` instead of `python3`. Your normal Firefox profile, bookmarks and passwords are not touched. The private profile is kept in a folder called `PrivacyBrowser` in your home folder. Delete that folder to start fresh.
+On Windows, type `py` instead of `python3`. Your normal Firefox profile, bookmarks and passwords are not touched. The private profile is kept in a folder called `PrivacyBrowser` in your home folder. Delete that folder to start fresh. That also deletes your saved sites and picture.
 
 ### Open it from the desktop on Windows
 
@@ -26,7 +26,7 @@ Run this once in the folder:
 py browser.py --make-shortcut
 ```
 
-It puts **Privacy Browser** on your desktop, with a green eye. Double-click it to open the browser without a terminal. If the browser is already open, you get another window. Any options you add, such as `--look-alike`, are kept in the shortcut. If you move the folder, run the command again. To remove the shortcut, delete it.
+It puts **Hidelark** on your desktop, with a green eye. Double-click it to open the browser without a terminal. If the browser is already open, you get another window. Any options you add, such as `--look-alike`, are kept in the shortcut. If you move the folder, run the command again. To remove the shortcut, delete it.
 
 ### See what it changes
 
@@ -38,13 +38,30 @@ python3 browser.py --explain
 
 If hotel or airport Wi-Fi will not let you sign in, close the browser and start it with `--allow-dns-fallback`. While you use that option, your provider can read the names you look up if encrypted DNS fails.
 
+## The start page
+
+Hidelark opens on its own page, and so does every new tab.
+
+![The start page, plain and with a picture](screenshots/start-page.png)
+
+*Example names, to show the layout.*
+
+- **Search or type an address.** An address opens directly. Anything else goes to the search engine you pick beside the box. That company sees what you search for.
+- **Your sites.** Add the ones you open often. They are kept in the private profile on your computer.
+- **Your picture.** Choose any picture from your computer. It is copied into the private profile and never uploaded.
+- **What your provider could read.** Every site name your pages contacted since the browser opened. Names your provider could read are on white. Hidden names are covered, and pointing at one shows it to you. The list is kept in memory only and is gone when you close the browser.
+
+There is no news feed, because fetching one would contact other sites every time you open the browser. The page itself loads nothing from the internet.
+
+The first time, Firefox tells you that an extension changed your new tab or home page. Click **Keep Changes**. The start page needs the same Firefox versions as the button below. In ordinary Firefox you get Firefox's own page.
+
 ## The provider button
 
 An eye button in the toolbar shows what your internet provider can read about the page you are on. The number on it counts the site names your provider can read. Click it, then click **Why?** beside any line to learn how that part of the internet works.
 
 ![The button on a site that leaks its name, and on one that does not](screenshots/provider-button.png)
 
-The button works in Firefox **ESR** and **Developer Edition**, which are both free from Mozilla. Ordinary Firefox only accepts add-ons that Mozilla has signed, so there the browser starts without the button.
+The button works in Firefox **ESR** and **Developer Edition**, which are both free from Mozilla. Ordinary Firefox only accepts add-ons that Mozilla has signed, so there the browser starts without the button and the start page.
 
 - **Windows:** install Firefox Developer Edition. `browser.py` finds it by itself.
 - **Linux:** install Firefox ESR or unpack Developer Edition, then add `--firefox /path/to/firefox` if it is not found.
@@ -53,7 +70,7 @@ To allow the button, the private profile accepts unsigned add-ons. Do not instal
 
 To try the button in ordinary Firefox, open `about:debugging`, choose **This Firefox**, then **Load Temporary Add-on**, and pick `addon/manifest.json`. It goes away when you close Firefox.
 
-The button keeps its notes in memory, one page per tab, and reports nothing to anyone. It covers page traffic only, not what other programs or Firefox itself send. If it says to reload, it has no notes on that page.
+The button keeps its notes in memory, one page per tab, and reports nothing to anyone. It covers page traffic only, and so does the start page, not what other programs or Firefox itself send. If it says to reload, it has no notes on that page.
 
 To update, close the browser, replace the folder with the new one, and start it again.
 
@@ -143,6 +160,7 @@ node --test tests/*.test.js
 | Part | Linux | Windows | macOS |
 |---|---|---|---|
 | Private settings | Lab, Firefox 162 and Developer Edition 163 | One Wikipedia visit recorded, Developer Edition | Not tried |
+| Start page | Every name compared with the lab recording, Developer Edition 163 | Opened from the shortcut on a GitHub test machine, Developer Edition | Not tried |
 | Provider button | Lab, every answer checked, ESR 153 and Developer Edition 163 | Used on real sites, answers not checked one by one | Not tried |
 | Desktop shortcut | Windows only | Made and opened twice on a GitHub test machine, Developer Edition | Windows only |
 | Fingerprint check | Developer Edition 163 | Developer Edition, compared with Chrome | Not tried |
@@ -152,6 +170,8 @@ node --test tests/*.test.js
 
 The snap version of Firefox has not been tried either. [RESULTS.md](RESULTS.md) has the numbers, how they were measured and what they do not prove.
 
-## Rules on the Firefox name
+## Names and licences
+
+The start page uses the Atkinson Hyperlegible Next typeface, under the [SIL Open Font License](addon/atkinson-next-LICENSE.txt).
 
 This project does not include or share a copy of Firefox. [Mozilla's policy](https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/) says a changed Firefox, even one with only different settings, cannot be shared under the Firefox name without permission.
