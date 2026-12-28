@@ -48,7 +48,7 @@ Hidelark opens on its own page, and so does every new tab.
 
 - **Search or type an address.** An address opens directly. Anything else goes to the search engine you pick beside the box. That company sees what you search for.
 - **Your sites.** Add the ones you open often. They are kept in the private profile on your computer.
-- **Your picture.** Choose any picture from your computer. It is copied into the private profile and never uploaded.
+- **Your picture.** Choose any picture from your computer. It is copied into the private profile and never uploaded. The panels on top turn see-through, so it shows behind them.
 - **What your provider could read.** Every site name your pages contacted since the browser opened. Names your provider could read are on white. Hidden names are covered, and pointing at one shows it to you. The list is kept in memory only and is gone when you close the browser.
 
 There is no news feed, because fetching one would contact other sites every time you open the browser. The page itself loads nothing from the internet.

@@ -38,18 +38,26 @@ h1 { max-width: 24ch; margin: 0; font-size: clamp(1.75rem, 4vw, 2.9rem); font-we
 #blocked { margin: .75rem 0 0; font-size: 1.1rem; }
 #names { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
 #names li { max-width: 100%; padding: .3rem .6rem; overflow-wrap: anywhere; background: var(--paper); color: var(--ink); }
-#names li.covered { background: var(--ink); color: var(--ink); }
+#names li.covered { background: var(--ink); color: transparent; }
 #names li.covered:hover { color: var(--paper); }
 #note { max-width: 70ch; margin: 1rem 0 0; color: var(--mist); font-size: .95rem; }
 
-/* Over a picture, everything written sits on a solid panel, so any picture stays readable. */
-.pictured { background-position: center; background-size: cover; background-attachment: fixed; }
+/* Over a picture the panels are see-through. They let through so little light that the text
+   keeps a contrast of at least 4.5 to 1 on a pure white or pure black picture. */
+.pictured { --mist: var(--paper); background-position: center; background-size: cover; background-attachment: fixed; }
 .pictured main { gap: 1.25rem; }
-.pictured #mine, .pictured #seen, .pictured #problem { padding: 1.25rem 1.5rem; border-radius: 6px; background: var(--field); }
+.pictured #mine, .pictured #seen, .pictured #problem { padding: 1.25rem 1.5rem; border-radius: 6px; background: rgb(8 33 26 / .66); }
 .pictured #problem { margin: 0; }
-.pictured #mine { align-self: flex-start; max-width: 100%; }
+.pictured #mine, .pictured #seen { align-self: flex-start; max-width: 100%; }
 .pictured #sites { margin-top: 0; }
 .pictured h1 { font-size: 1.6rem; max-width: none; }
+.pictured #search { background: rgb(243 246 239 / .6); }
+.pictured #search label, .pictured #query::placeholder { color: var(--ink); }
+.pictured #engine { background-color: transparent; }
+.pictured #engine option { background: var(--paper); }
+.pictured #search button { background: rgb(8 33 26 / .75); }
+.pictured #names li { background: rgb(243 246 239 / .8); }
+.pictured #names li.covered { background: rgb(8 33 26 / .85); box-shadow: inset 0 0 0 1px rgb(243 246 239 / .4); }
 
 @media (max-width: 40rem) {
   #search { flex-wrap: wrap; }
