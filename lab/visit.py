@@ -107,8 +107,11 @@ def main():
     firefox, mode, profile, output = sys.argv[1], sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4])
     # The button rounds check the button. The others measure traffic, without the button.
     addon = mode.startswith("button-")
-    prefs = {} if mode in ("ordinary", "button-ordinary") else browser.all_prefs()
-    if addon:
+    own_build = firefox == os.environ.get("OWN_BUILD")  # has its settings and the button inside
+    prefs = {} if own_build or mode in ("ordinary", "button-ordinary") else browser.all_prefs()
+    if addon and own_build:
+        pass
+    elif addon:
         if browser.channel(firefox) not in browser.OPEN_CHANNELS:
             print("  Skipped: the button needs Firefox ESR, Developer Edition or Nightly.")
             return

@@ -1,0 +1,24 @@
+# How to compile Hidelark. build.sh passes this to Firefox's own build tool.
+ac_add_options --enable-application=browser
+ac_add_options --with-branding=browser/branding/hidelark
+ac_add_options --with-app-name=hidelark
+ac_add_options --with-app-basename=Hidelark
+export MOZ_APP_REMOTINGNAME=hidelark
+
+# Behave like the finished Firefox and not like a test version. This also makes Firefox's own
+# code keep the usage report setting off.
+ac_add_options --enable-update-channel=release
+
+# Only accept add-ons signed by Mozilla. The Hidelark button is part of the browser, so it
+# does not need this check to be off.
+export MOZ_REQUIRE_SIGNING=1
+
+# Mozilla's updater would replace this browser with theirs, and crash reports would go to them.
+ac_add_options --disable-updater
+ac_add_options --disable-crashreporter
+
+# Shorter and smaller compile.
+ac_add_options --disable-tests
+ac_add_options --disable-debug
+ac_add_options --disable-debug-symbols
+ac_add_options --enable-optimize

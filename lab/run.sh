@@ -10,6 +10,9 @@ for tool in ip tshark tcpdump certutil go; do
   command -v $tool >/dev/null || { echo "Missing: $tool"; exit 1; }
 done
 WORK=$PWD/work
+# OWN_BUILD is the path of a Hidelark made with own-build. It then takes the private rounds,
+# with no settings or add-on written from outside, so the lab tests what is inside it.
+export OWN_BUILD=${OWN_BUILD:-}
 # Name one or more rounds to repeat only those.
 ROUNDS=("$@"); [ $# -gt 0 ] || ROUNDS=(ordinary private dns-cut-off button-ordinary button-private)
 mkdir -p "$WORK"
@@ -73,8 +76,10 @@ for mode in "${ROUNDS[@]}"; do
   sleep 1
   certutil -N -d "sql:$PROFILE" --empty-password
   certutil -A -d "sql:$PROFILE" -n lab -t C,, -i "$OUT/ca.pem"
+  program=$FIREFOX
+  if [ -n "$OWN_BUILD" ] && [[ $mode != *ordinary ]]; then program=$OWN_BUILD; fi
   echo "Browsing with $mode settings..."
-  ip netns exec pb-home env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy -u ALL_PROXY -u all_proxy HOME="$PROFILE" python3 visit.py "$FIREFOX" $mode "$PROFILE" "$OUT/pages.json"
+  ip netns exec pb-home env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy -u ALL_PROXY -u all_proxy HOME="$PROFILE" python3 visit.py "$program" $mode "$PROFILE" "$OUT/pages.json"
   sleep 1
   kill $tap $web $dns; wait $tap $web $dns 2>/dev/null || true
   PIDS=()

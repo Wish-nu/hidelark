@@ -1,0 +1,75 @@
+# Hidelark as its own browser
+
+This is a trial. It compiles Firefox's source with our name, icon, settings, start page and eye button inside, so nothing has to be added from outside.
+
+![The trial build](../screenshots/own-build.png)
+
+For everyday browsing, keep using `browser.py`. This build does not update itself, and it does not warn about dangerous sites. See [what it cannot do yet](#what-it-cannot-do-yet).
+
+## What it changes in Firefox
+
+| Part | Change |
+|---|---|
+| Name and icon | Hidelark and the eye, in place of Firefox's |
+| Settings | Everything in `settings.json`, as built-in defaults you can still change |
+| Tracker blocking | Set to strict at the first start |
+| Start page and eye button | Part of the browser, with no question about keeping them. Not active in private windows, as before |
+| Add-ons | Only ones signed by Mozilla are accepted. `browser.py` has to switch this check off to load the button |
+| Profile | In its own folder, away from Firefox's |
+| Welcome tour, updater, crash reports | Left out |
+| Name told to websites | Still "Firefox", because our own name would make you easy to recognise |
+
+`apply.py` makes all of these changes. It stops if a new Firefox version has moved something it expects.
+
+## Build it on Linux
+
+You need about 30 GB of free disk space, 8 GB of memory or more, and an hour or more.
+
+1. Install clang 20, lld, Rust 1.95, cbindgen, Node.js, nasm, ImageMagick and the GTK 3 development files. Mozilla lists the rest in its [Linux guide](https://firefox-source-docs.mozilla.org/setup/linux_build.html).
+2. Put any paths that only fit your computer in `~/hidelark-build/mozconfig.local`.
+3. Run `own-build/build.sh`.
+
+The finished program is `~/hidelark-build/obj/dist/bin/hidelark`. The file to copy to another Linux computer is in `obj/dist`, and its name ends in `.tar.xz`.
+
+On Ubuntu 24.04 the trial used this `mozconfig.local`, with `CC=clang-20`, `CXX=clang++-20` and `RUSTUP_TOOLCHAIN=1.95.0` set in the terminal:
+
+```
+ac_add_options --disable-bootstrap
+ac_add_options --enable-linker=lld
+ac_add_options --with-libclang-path=/usr/lib/llvm-20/lib
+ac_add_options --with-wasi-sysroot=/path/to/wasi
+```
+
+The last line keeps Firefox's extra sandbox for some of its libraries. The folder needs `include/wasm32-wasi` and `lib/wasm32-wasi`, linked to the ones Ubuntu's `wasi-libc` and `libc++-20-dev-wasm32` packages put in `/usr`.
+
+## Check it
+
+```bash
+python3 own-build/check.py /path/to/hidelark
+sudo FIREFOX=/path/to/firefox OWN_BUILD=/path/to/hidelark lab/run.sh
+```
+
+The first starts the browser with an empty home folder and reads what is inside it. The second runs the lab. In its private rounds nothing is set from outside, so it tests the build itself.
+
+## What the trial showed
+
+Firefox 162.0.2, on Linux, December 2026:
+
+- The first compile took 58 minutes on 4 processor cores. Later ones took 2 to 8 minutes, because most parts were kept.
+- All 44 settings were inside and in use. An unsigned add-on was refused.
+- In the lab, the provider read 1 of the 3 site names, and no lookups. With encrypted DNS cut off it read none. The tracker loaded 0 times. This matches `browser.py`.
+- The button and start page gave 34 answers, and all matched the recording.
+- In the fingerprint check, two sites got different drawings, and the graphics card and added fonts were hidden.
+
+Two mistakes turned up on the way, and both are fixed. The first build told every website it was "Hidelark". And Firefox moved strict tracker blocking back to standard, because it ignores a built-in default for that setting.
+
+## What it cannot do yet
+
+- **Update itself.** Each Firefox security update needs a new build, and Firefox has a new version every two weeks. Until you rebuild, known holes stay open.
+- **Warn about dangerous sites.** Firefox's phishing and malware warnings use Google's lists, which need a key that Mozilla has and we do not.
+- **Run on Windows or macOS.** Only Linux was built.
+- **Stop contacting Mozilla.** At start-up it still looked up Mozilla's servers for block lists and other settings, push messages and location, over encrypted DNS.
+- **Drop every trace of Firefox.** A few help texts and default bookmarks still say Firefox, and some links go to Mozilla.
+- **Be shared as it is.** Those traces need to go first, and the source of the changed Mozilla files has to be published with it.
+
+Not tested: real websites, video services with copy protection, and everyday use over days. The trial machine could only reach the lab's made-up sites.

@@ -147,6 +147,10 @@ To test the fingerprint settings, run this on a computer with a screen. It needs
 FIREFOX=/path/to/firefox python3 lab/fingerprint.py
 ```
 
+## The trial build
+
+[own-build](own-build/README.md) compiles Hidelark as its own browser from Firefox's source, with everything inside. It works on Linux, but it does not update itself, so use `browser.py` for everyday browsing.
+
 ## Tests
 
 ```bash
@@ -167,6 +171,7 @@ node --test tests/*.test.js
 | `--look-alike` | Developer Edition 163 | Not tried | Not tried |
 | `--allow-dns-fallback` | Settings only, not on a real sign-in page | Not tried | Not tried |
 | The lab | Yes | Needs Linux | Needs Linux |
+| Trial build | Lab, Firefox 162.0.2 source | Not built | Not built |
 
 The snap version of Firefox has not been tried either. [RESULTS.md](RESULTS.md) has the numbers, how they were measured and what they do not prove.
 
@@ -174,4 +179,4 @@ The snap version of Firefox has not been tried either. [RESULTS.md](RESULTS.md) 
 
 The start page uses the Atkinson Hyperlegible Next typeface, under the [SIL Open Font License](addon/atkinson-next-LICENSE.txt).
 
-This project does not include or share a copy of Firefox. [Mozilla's policy](https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/) says a changed Firefox, even one with only different settings, cannot be shared under the Firefox name without permission.
+This project does not include or share a copy of Firefox. The trial build downloads Firefox's source from Mozilla when you run it. [Mozilla's policy](https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/) says a changed Firefox, even one with only different settings, cannot be shared under the Firefox name without permission.
