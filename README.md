@@ -18,6 +18,18 @@ python3 browser.py https://example.org
 
 On Windows, type `py` instead of `python3`. Your normal Firefox profile, bookmarks and passwords are not touched. The private profile is kept in a folder called `PrivacyBrowser` in your home folder. Delete that folder to start fresh.
 
+### Open it from the desktop on Windows
+
+Run this once in the folder:
+
+```
+py browser.py --make-shortcut
+```
+
+It puts **Privacy Browser** on your desktop, with a green eye. Double-click it to open the browser without a terminal. If the browser is already open, you get another window. Any options you add, such as `--look-alike`, are kept in the shortcut. If you move the folder, run the command again. To remove the shortcut, delete it.
+
+### See what it changes
+
 To read what every setting does:
 
 ```bash

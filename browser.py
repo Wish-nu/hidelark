@@ -6,6 +6,7 @@ Your normal Firefox profile, bookmarks and passwords are never touched.
 import argparse
 import functools
 import http.server
+import io
 import json
 import os
 import re
@@ -75,9 +76,14 @@ def channel(firefox):
 def install_addon(profile):
     folder = profile / "extensions"
     folder.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(folder / f"{ADDON_ID}.xpi", "w", zipfile.ZIP_DEFLATED) as package:
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as package:
         for source in sorted((HERE / "addon").iterdir()):
             package.write(source, source.name)
+    # Windows does not allow changing the file while the browser is open, so only do it if needed.
+    target = folder / f"{ADDON_ID}.xpi"
+    if not target.exists() or target.read_bytes() != data.getvalue():
+        target.write_bytes(data.getvalue())
 
 
 def find_firefox():
@@ -97,6 +103,48 @@ def find_firefox():
     return None
 
 
+def complain(message):
+    if sys.stderr:
+        print(message, file=sys.stderr)
+    elif os.name == "nt":  # started from the desktop shortcut, so there is no terminal
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, message, "Privacy browser", 0x10)
+
+
+def windowless_python():
+    """The Python that opens no terminal window. Falls back to the ordinary one."""
+    quiet = Path(sys.executable).with_name("pythonw.exe")
+    return str(quiet) if quiet.exists() else sys.executable
+
+
+def make_shortcut(arguments):
+    """Put a shortcut on the Windows desktop. It starts the browser with these arguments."""
+    script = """$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$path = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Privacy Browser.lnk'
+$link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
+$link.TargetPath = $env:PB_TARGET
+$link.Arguments = $env:PB_ARGUMENTS
+$link.WorkingDirectory = $env:PB_FOLDER
+$link.IconLocation = $env:PB_ICON
+$link.Description = 'Firefox with private settings'
+$link.Save()
+$path"""
+    # The values travel as variables, so spaces and quotes in folder names cannot break the script.
+    values = {"PB_TARGET": windowless_python(), "PB_FOLDER": os.getcwd(),
+              "PB_ARGUMENTS": subprocess.list2cmdline([str(HERE / "browser.py"), *arguments]),
+              "PB_ICON": str(HERE / "icon.ico")}
+    result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                            env={**os.environ, **values}, capture_output=True,
+                            encoding="utf-8", errors="replace")
+    if result.returncode:
+        complain("The shortcut could not be made.\n" + result.stderr.strip())
+        return 1
+    print(f"Shortcut made: {result.stdout.strip()}\n"
+          "If you move this folder, run the same command again.")
+    return 0
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -111,7 +159,7 @@ def serve_fingerprint_check():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("url", nargs="?", default="about:blank")
     parser.add_argument("--firefox", help="path to Firefox, if it is not found by itself")
     parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
@@ -123,6 +171,9 @@ def main():
                              "size and other standard answers. Some sites will look or work wrong.")
     parser.add_argument("--check-fingerprint", action="store_true",
                         help="open a page that shows what two websites can read and compare")
+    parser.add_argument("--make-shortcut", action="store_true",
+                        help="put a shortcut on the Windows desktop, then stop. Other options "
+                             "you add are kept in the shortcut.")
     parser.add_argument("--explain", action="store_true",
                         help="print what every setting is for, then stop")
     args = parser.parse_args()
@@ -136,14 +187,23 @@ def main():
 
     firefox = args.firefox or find_firefox()
     if not firefox:
-        print("Firefox was not found. Install it from https://www.firefox.com, "
-              "or point to it with --firefox.", file=sys.stderr)
+        complain("Firefox was not found. Install it from https://www.firefox.com, "
+                 "or point to it with --firefox.")
         return 1
+    if args.make_shortcut:
+        if os.name != "nt":
+            complain("--make-shortcut works on Windows only.")
+            return 1
+        return make_shortcut([option for option in sys.argv[1:] if option != "--make-shortcut"])
     # An absolute path: Firefox rejects a relative one.
     profile = args.profile.expanduser().resolve()
     prefs = all_prefs(args.allow_dns_fallback, args.look_alike)
     if channel(firefox) in OPEN_CHANNELS:
-        install_addon(profile)
+        try:
+            install_addon(profile)
+        except PermissionError:
+            complain("Close the privacy browser first, then start it again to update it.")
+            return 1
         prefs.update(ADDON_PREFS)
     else:
         print("The provider button is off: this Firefox only accepts add-ons signed by Mozilla. "
@@ -152,7 +212,7 @@ def main():
     url = args.url
     if args.check_fingerprint:
         url = serve_fingerprint_check()
-    process = subprocess.Popen([firefox, "--no-remote", "--profile", str(profile), url])
+    process = subprocess.Popen([firefox, "--profile", str(profile), url])
     if args.check_fingerprint:
         # On Windows, firefox.exe starts the real browser and ends at once, so waiting for it
         # would stop the check page straight away. Wait for the user instead.
