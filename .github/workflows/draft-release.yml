@@ -1,0 +1,32 @@
+name: Draft release
+
+# Puts the newest tested installer in a draft release, which only people who
+# can edit this repository can see. Nothing is published.
+on:
+  push:
+    branches: [windows-build]
+    paths: [.github/workflows/draft-release.yml]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Copy the installer into a draft release
+        run: |
+          run=$(gh run list --workflow windows.yml --branch windows-build --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
+          read -r id commit <<< "$run"
+          gh run download "$id" --dir files
+          setup=$(ls files/hidelark-setup/*.exe)
+          name=$(basename "$setup" .exe)
+          sha256sum "$setup"
+          gh release create "draft-$id" --draft --target "$commit" --title "$name" \
+            --notes "Not published. Built and tested by run $id." "$setup" files/pictures/*
