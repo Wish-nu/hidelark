@@ -71,17 +71,21 @@ const [path, done] = arguments;
 def main():
     program = str(Path(sys.argv[1]).resolve())
     shots = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-    with tempfile.TemporaryDirectory() as home:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
         environment = {**os.environ, "HOME": home, "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS": "1"}
         for name in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
             environment.pop(name, None)
         # Automation normally switches some protections off. The first start only makes the profile,
         # so that the second can be told to leave them on.
-        subprocess.run([program, "--headless", "--screenshot", f"{home}/unused.png", "about:blank"],
+        # On Windows the program starts a second one and stops, unless told to wait for it. The
+        # profile goes to the real settings folder there, so only run this on a test computer.
+        wait = ["-wait-for-browser"] if os.name == "nt" else []
+        profiles = Path(os.environ["APPDATA"]) / "Hidelark" if wait else Path(home)
+        subprocess.run([program, *wait, "--headless", "--screenshot", f"{home}/unused.png", "about:blank"],
                        env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-        for times in Path(home).glob("**/times.json"):
+        for times in profiles.glob("**/times.json"):
             (times.parent / "user.js").write_text('user_pref("remote.prefs.recommended", false);\n')
-        process = subprocess.Popen([program, "--marionette", "--remote-allow-system-access"],
+        process = subprocess.Popen([program, *wait, "--marionette", "--remote-allow-system-access"],
                                    env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             control = Marionette()

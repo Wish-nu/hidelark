@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Download Firefox's source, add the Hidelark changes and compile it. Linux only.
+# Download Firefox's source, add the Hidelark changes and compile it. Runs on Linux.
+# With HIDELARK_TARGET=windows it makes the program for 64-bit Windows instead.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=${1:-$HOME/hidelark-build}
@@ -11,13 +12,18 @@ fi
 cd "$work/firefox"
 # Start from Mozilla's untouched files each time, so old changes cannot pile up.
 git reset -q --hard "$version"
-git clean -qfd browser
+git clean -qfd browser toolkit
 python3 "$here/apply.py" "$work/firefox"
+# Anyone who gets the program may ask for the changed Mozilla files, so keep them with it.
+git add -A browser toolkit
+git diff --cached --binary > "$work/hidelark-changes.patch"
+git reset -q
 cp "$here/mozconfig" "$work/mozconfig"
+if [ "${HIDELARK_TARGET:-linux}" = windows ]; then cat "$here/mozconfig.windows" >> "$work/mozconfig"; fi
 # Put anything that is only true for this computer, such as compiler paths, in this file.
 if [ -f "$work/mozconfig.local" ]; then cat "$work/mozconfig.local" >> "$work/mozconfig"; fi
 echo "mk_add_options MOZ_OBJDIR=$work/obj" >> "$work/mozconfig"
 export MOZCONFIG=$work/mozconfig
 ./mach build
 ./mach package
-echo "Finished. Start it with: $work/obj/dist/bin/hidelark"
+echo "Finished. The program is in $work/obj/dist"

@@ -1,0 +1,9 @@
+Hidelark is built from Firefox's source code, under the Mozilla Public License 2.0.
+You can read the licence in the browser at about:license and at https://www.mozilla.org/MPL/2.0/.
+It is not made or endorsed by Mozilla.
+
+Where to get the source:
+- Firefox's own files: https://github.com/mozilla-firefox/firefox
+  Use the tag FIREFOX_VERSION_TAG.
+- Every change made for Hidelark: hidelark-changes.patch, in this folder.
+  In a copy of Firefox's source at that tag, run: git apply --binary hidelark-changes.patch

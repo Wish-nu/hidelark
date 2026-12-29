@@ -1,0 +1,89 @@
+name: Windows installer
+# Compiling takes hours, so this only runs when somebody pushes to the windows-build branch or
+# starts it by hand. Compiled parts are kept, so a second run is much shorter.
+on:
+  push:
+    branches: [windows-build]
+    paths: [own-build/**, addon/**, settings.json, tests/installer.ps1, .github/workflows/windows.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-installer
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      WORK: /home/runner/hidelark-build
+      HIDELARK_TARGET: windows
+      RUSTUP_TOOLCHAIN: 1.95.0
+      SCCACHE_DIR: /home/runner/sccache
+      SCCACHE_CACHE_SIZE: 5G
+      MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE: pip
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make room
+        run: |
+          df -h / /mnt; free -g; nproc
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/miniconda
+          sudo docker image prune -af > /dev/null || true
+          sudo fallocate -l 8G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 > /dev/null && sudo swapon /swap2
+          df -h /
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq msitools nsis imagemagick unzip zstd > /dev/null
+          rustup toolchain install 1.95.0 --profile minimal --target x86_64-pc-windows-msvc
+      - uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sccache
+          key: sccache-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sccache-windows-
+      - name: Compile
+        run: |
+          mkdir -p "$WORK"
+          { echo 'ac_add_options --with-ccache=sccache'; echo 'mk_add_options MOZ_MAKE_FLAGS=-j3'; } > "$WORK/mozconfig.local"
+          # Stop in time to keep what is compiled so far. The next run carries on from there.
+          timeout --signal=INT 320m own-build/build.sh "$WORK"
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          df -h /; free -g
+          tail -n 60 "$WORK"/obj/config.log || true
+          grep -E "error:|ERROR|fatal|No space" "$(ls -t "$WORK"/obj/.mozbuild/logs/build/build_log* | head -1)" | tail -n 60 || true
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: /home/runner/sccache
+          key: sccache-windows-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Pack the installer
+        run: own-build/make-installer.sh "$WORK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hidelark-setup
+          path: /home/runner/hidelark-build/Hidelark-Setup-*.exe
+          compression-level: 0
+          retention-days: 3
+  test:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: hidelark-setup
+          path: setup
+      - name: Install, check and remove it
+        run: ./tests/installer.ps1 (Get-Item setup/*.exe).FullName pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 3

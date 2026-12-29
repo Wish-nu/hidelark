@@ -1,0 +1,5 @@
+
+# Make the program for 64-bit Windows, on Linux. Firefox's build tool downloads the compilers.
+ac_add_options --target=x86_64-pc-windows-msvc
+ac_add_options --enable-bootstrap
+ac_add_options --disable-default-browser-agent

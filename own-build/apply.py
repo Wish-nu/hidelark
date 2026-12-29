@@ -20,16 +20,17 @@ LEVEL = "browser.contentblocking.category"
 BUILD_PREFS = {
     "browser.aboutwelcome.enabled": False,  # Firefox's own welcome tour
     "browser.preonboarding.enabled": False,  # Mozilla's terms of use for official Firefox
+    "browser.shell.checkDefaultBrowser": False,  # the installer does not register it as a choice
     "browser.newtab.preload": False,  # the start page is ours, so do not load Firefox's behind it
 }
 
 
-def replace(path, old, new):
+def replace(path, old, new, encoding="utf-8"):
     """Swap one piece of text, and stop if Firefox's source no longer has it exactly once."""
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding=encoding)
     if text.count(old) != 1:
         sys.exit(f"{path}: expected to find this once, found it {text.count(old)} times:\n{old}")
-    path.write_text(text.replace(old, new), encoding="utf-8")
+    path.write_text(text.replace(old, new), encoding=encoding)
 
 
 def settings():
@@ -120,6 +121,24 @@ def add_name_and_icon(source):
                 'fill="context-fill">Hidelark</text></svg>\n')
     for name in ("about-wordmark.svg", "firefox-wordmark.svg"):
         (branding / "content" / name).write_text(wordmark, encoding="utf-8")
+
+    # Windows shows these when you look at the properties of the program.
+    replace(source / "browser/app/module.ver", "WIN32_MODULE_TRADEMARKS=Firefox is a Trademark of The Mozilla Foundation.",
+            "WIN32_MODULE_TRADEMARKS=Not made or endorsed by Mozilla.", "latin-1")
+    replace(source / "browser/app/module.ver", "WIN32_MODULE_COMPANYNAME=Mozilla Corporation",
+            "WIN32_MODULE_COMPANYNAME=Hidelark", "latin-1")
+
+    # Parts of the browser that Firefox names after itself. Names of Mozilla's own services stay.
+    parts = source / "toolkit/locales/en-US/toolkit/branding/brandings.ftl"
+    text = parts.read_text(encoding="utf-8")
+    text = re.sub(r"= Firefox (Screenshots|Suggest|Home|View|Labs|Translations|Profiler)$",
+                  r"= Hidelark \1", text, flags=re.M)
+    parts.write_text(text, encoding="utf-8")
+    # The first bookmarks are all about Firefox, so start with none.
+    bookmarks = source / "browser/base/content/default-bookmarks.html"
+    text = bookmarks.read_text(encoding="utf-8")
+    start, end = text.index("#ifndef NIGHTLY_BUILD"), text.index("#endif") + len("#endif")
+    bookmarks.write_text(text[:start] + text[end:].lstrip("\n"), encoding="utf-8")
 
     # This also moves the profile out of Mozilla's folder, so an ordinary Firefox is not touched.
     replace(source / "browser/moz.configure",
