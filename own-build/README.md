@@ -23,7 +23,7 @@ For everyday browsing, keep using `browser.py`. This build does not update itsel
 
 ## Build the Windows installer
 
-GitHub builds it, because the compile needs Microsoft's and Mozilla's build tools. Open **Actions**, choose **Windows installer** and run it on the `windows-build` branch. The first run took under 4 hours on GitHub's free 2-core machine, and in a private repository that counts against your monthly allowance. Compiled parts are kept for the next run.
+GitHub builds it, because the compile needs Microsoft's and Mozilla's build tools. Open **Actions**, choose **Windows installer** and run it on the `windows-build` branch. GitHub only shows that button once the workflow is on `main`; until then, a push to `windows-build` that changes the browser starts it. The first run took under 4 hours on GitHub's free 2-core machine, and in a private repository that counts against your monthly allowance. Compiled parts are kept for the next run.
 
 The same run then installs it on a separate Windows machine, checks it, and removes it again. GitHub keeps the installer for 3 days. To keep it longer, run **Draft release**, which copies it into a draft that only people who can edit the repository can see.
 
