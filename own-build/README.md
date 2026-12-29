@@ -23,6 +23,22 @@ For everyday browsing, keep using `browser.py`. This build does not update itsel
 
 `add-extras.sh` adds the ad blocker to the finished program. `apply.py` makes all the other changes. It stops if a new Firefox version has moved something it expects.
 
+## Install it
+
+| Computer | File |
+|---|---|
+| Windows | `Hidelark-Setup-162.0.2.exe` |
+| Linux, 64-bit Intel or AMD | `Hidelark-Linux-162.0.2-x86_64.tar.xz` |
+
+Both are on this repository's Releases page. On Linux, run these where you downloaded the file:
+
+```bash
+tar -xf Hidelark-Linux-162.0.2-x86_64.tar.xz
+./hidelark/install.sh
+```
+
+Then open Hidelark from the applications menu. It installs for you only, so do not use `sudo`. To remove it, close it and run `~/.local/share/hidelark/install.sh --remove`. It needs Debian 12, Ubuntu 22.04, or anything newer, such as Kali.
+
 ## Build the Windows installer
 
 GitHub builds it, because the compile needs Microsoft's and Mozilla's build tools. Open **Actions**, choose **Windows installer** and run it on the `windows-build` branch. GitHub only shows that button once the workflow is on `main`; until then, a push to `windows-build` that changes the browser starts it. The first run took under 4 hours on GitHub's free 2-core machine, and in a private repository that counts against your monthly allowance. Compiled parts are kept for the next run.
@@ -39,7 +55,7 @@ You need about 30 GB of free disk space, 8 GB of memory or more, and an hour or 
 2. Put any paths that only fit your computer in `~/hidelark-build/mozconfig.local`.
 3. Run `own-build/build.sh`.
 
-The finished program is `~/hidelark-build/obj/dist/bin/hidelark`. The file to copy to another Linux computer is in `obj/dist`, and its name ends in `.tar.xz`.
+The finished program is `~/hidelark-build/obj/dist/bin/hidelark`. The file to copy to another Linux computer is in `obj/dist`, and its name ends in `.tar.xz`. It holds `install-linux.sh` as `install.sh`.
 
 On Ubuntu 24.04 the trial used this `mozconfig.local`, with `CC=clang-20`, `CXX=clang++-20` and `RUSTUP_TOOLCHAIN=1.95.0` set in the terminal:
 
@@ -51,6 +67,14 @@ ac_add_options --with-wasi-sysroot=/path/to/wasi
 ```
 
 The last line keeps Firefox's extra sandbox for some of its libraries. The folder needs `include/wasm32-wasi` and `lib/wasm32-wasi`, linked to the ones Ubuntu's `wasi-libc` and `libc++-20-dev-wasm32` packages put in `/usr`.
+
+A program made this way only starts on Linux versions as new as the one it was compiled on. To make it run on older ones, copy `/usr/include`, `/usr/lib`, `/lib` and `/lib64` from an older system with the same development packages, and add its folder:
+
+```
+ac_add_options --with-sysroot=/path/to/older-system
+```
+
+The shared file was made with Ubuntu 22.04's. Firefox 162 does not accept anything older than GCC 11's files, so Ubuntu 20.04 and Debian 11 are out.
 
 ## Check it
 
@@ -70,6 +94,13 @@ Firefox 162.0.2, on Linux, December 2026:
 - In the lab, the provider read 1 of the 3 site names, and no lookups. With encrypted DNS cut off it read none. The tracker loaded 0 times. This matches `browser.py`.
 - The button and start page gave 34 answers, and all matched the recording.
 - In the fingerprint check, two sites got different drawings, and the graphics card and added fonts were hidden.
+
+The shared Linux file, Firefox 162.0.2, in containers with an Xfce desktop, December 2026:
+
+- It installed, opened, and was removed on Kali, Debian 12, Ubuntu 22.04, Fedora 40 and Arch.
+- On each, all 45 settings were inside and in use, uBlock Origin was on, and an unsigned add-on was refused.
+- `install.sh` refused to remove an open browser. On systems without the needed libraries it named the packages to install.
+- The lab was not run again on this file, and it was not tried on a real computer.
 
 The Windows installer, Firefox 162.0.2, on GitHub's Windows machine:
 

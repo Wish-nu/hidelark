@@ -32,6 +32,7 @@ if [ "${HIDELARK_TARGET:-linux}" = linux ]; then
   rm -rf "$work/linux" && mkdir "$work/linux"
   tar -xJf "$archive" -C "$work/linux"
   "$here/add-extras.sh" "$work/linux/hidelark" "$work/hidelark-changes.patch"
-  tar -cJf "$archive" -C "$work/linux" hidelark
+  cp "$here/install-linux.sh" "$work/linux/hidelark/install.sh"
+  tar --owner=0 --group=0 --numeric-owner -cJf "$archive" -C "$work/linux" hidelark
 fi
 echo "Finished. The program is in $work/obj/dist"

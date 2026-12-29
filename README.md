@@ -171,7 +171,7 @@ node --test tests/*.test.js
 | `--look-alike` | Developer Edition 163 | Not tried | Not tried |
 | `--allow-dns-fallback` | Settings only, not on a real sign-in page | Not tried | Not tried |
 | The lab | Yes | Needs Linux | Needs Linux |
-| Trial build | Lab, Firefox 162.0.2 source | Installer and settings only, on GitHub's machine | Not built |
+| Trial build | Lab, and installing on Kali, Debian, Ubuntu, Fedora and Arch | Installer and settings only, on GitHub's machine | Not built |
 
 The snap version of Firefox has not been tried either. [RESULTS.md](RESULTS.md) has the numbers, how they were measured and what they do not prove.
 
