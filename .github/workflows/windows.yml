@@ -4,7 +4,7 @@ name: Windows installer
 on:
   push:
     branches: [windows-build]
-    paths: [own-build/**, addon/**, settings.json, tests/installer.ps1, .github/workflows/windows.yml]
+    paths: [own-build/**, '!own-build/README.md', addon/**, settings.json, tests/installer.ps1, .github/workflows/windows.yml]
   workflow_dispatch:
 permissions:
   contents: read

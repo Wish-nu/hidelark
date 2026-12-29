@@ -149,7 +149,7 @@ FIREFOX=/path/to/firefox python3 lab/fingerprint.py
 
 ## The trial build
 
-[own-build](own-build/README.md) compiles Hidelark as its own browser from Firefox's source, with everything inside. It works on Linux, but it does not update itself, so use `browser.py` for everyday browsing.
+[own-build](own-build/README.md) compiles Hidelark as its own browser from Firefox's source, with everything inside. It works on Linux and has a Windows installer, but it does not update itself, so use `browser.py` for everyday browsing.
 
 ## Tests
 
@@ -171,7 +171,7 @@ node --test tests/*.test.js
 | `--look-alike` | Developer Edition 163 | Not tried | Not tried |
 | `--allow-dns-fallback` | Settings only, not on a real sign-in page | Not tried | Not tried |
 | The lab | Yes | Needs Linux | Needs Linux |
-| Trial build | Lab, Firefox 162.0.2 source | Not built | Not built |
+| Trial build | Lab, Firefox 162.0.2 source | Installer and settings only, on GitHub's machine | Not built |
 
 The snap version of Firefox has not been tried either. [RESULTS.md](RESULTS.md) has the numbers, how they were measured and what they do not prove.
 

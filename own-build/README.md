@@ -21,6 +21,14 @@ For everyday browsing, keep using `browser.py`. This build does not update itsel
 
 `apply.py` makes all of these changes. It stops if a new Firefox version has moved something it expects.
 
+## Build the Windows installer
+
+GitHub builds it, because the compile needs Microsoft's and Mozilla's build tools. Open **Actions**, choose **Windows installer** and run it on the `windows-build` branch. The first run took under 4 hours on GitHub's free 2-core machine, and in a private repository that counts against your monthly allowance. Compiled parts are kept for the next run.
+
+The same run then installs it on a separate Windows machine, checks it, and removes it again. GitHub keeps the installer for 3 days. To keep it longer, run **Draft release**, which copies it into a draft that only people who can edit the repository can see.
+
+It installs for one person, without administrator rights, in `%LOCALAPPDATA%\Programs\Hidelark`. Removing it keeps your bookmarks and history in `%APPDATA%\Hidelark`.
+
 ## Build it on Linux
 
 You need about 30 GB of free disk space, 8 GB of memory or more, and an hour or more.
@@ -61,15 +69,25 @@ Firefox 162.0.2, on Linux, December 2026:
 - The button and start page gave 34 answers, and all matched the recording.
 - In the fingerprint check, two sites got different drawings, and the graphics card and added fonts were hidden.
 
+The Windows installer, Firefox 162.0.2, on GitHub's Windows machine:
+
+- It installed, opened from the desktop shortcut, and was removed without leaving program files or shortcuts.
+- All 45 settings were inside and in use, tracker blocking was strict, and an unsigned add-on was refused.
+- Installing over an open browser was refused, and the browser was not damaged.
+- The lab has not been run on Windows, and no website was opened there.
+
 Two mistakes turned up on the way, and both are fixed. The first build told every website it was "Hidelark". And Firefox moved strict tracker blocking back to standard, because it ignores a built-in default for that setting.
 
 ## What it cannot do yet
 
 - **Update itself.** Each Firefox security update needs a new build, and Firefox has a new version every two weeks. Until you rebuild, known holes stay open.
 - **Warn about dangerous sites.** Firefox's phishing and malware warnings use Google's lists, which need a key that Mozilla has and we do not.
-- **Run on Windows or macOS.** Only Linux was built.
+- **Install without a warning.** The installer is not signed, so Windows will probably say it does not know the publisher.
+- **Be the default browser.** The installer does not offer it to Windows as a choice.
+- **Run on macOS.** Only Linux and Windows were built.
 - **Stop contacting Mozilla.** At start-up it still looked up Mozilla's servers for block lists and other settings, push messages and location, over encrypted DNS.
-- **Drop every trace of Firefox.** A few help texts and default bookmarks still say Firefox, and some links go to Mozilla.
-- **Be shared as it is.** Those traces need to go first, and the source of the changed Mozilla files has to be published with it.
+- **Drop every trace of Firefox.** A few help texts still say Firefox, and some links go to Mozilla.
+
+The Windows installer carries every change made to Mozilla's files, as its licence asks. The Linux file does not, so do not share that one without `hidelark-changes.patch`.
 
 Not tested: real websites, video services with copy protection, and everyday use over days. The trial machine could only reach the lab's made-up sites.
