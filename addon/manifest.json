@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Hidelark",
-  "version": "1.3",
+  "version": "1.4",
   "description": "A private start page, and a button that shows what your internet provider can read. Reports nothing to anyone.",
   "browser_specific_settings": {
     "gecko": {
@@ -36,7 +36,7 @@
     "default_area": "navbar"
   },
   "icons": {
-    "48": "eye.svg"
+    "48": "icon.svg"
   },
   "chrome_url_overrides": {
     "newtab": "start.html"

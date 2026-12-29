@@ -7,3 +7,11 @@ Where to get the source:
   Use the tag FIREFOX_VERSION_TAG.
 - Every change made for Hidelark: hidelark-changes.patch, in this folder.
   In a copy of Firefox's source at that tag, run: git apply --binary hidelark-changes.patch
+
+The ad blocker is uBlock Origin UBLOCK_VERSION, by Raymond Hill and others, unchanged.
+It has its own licence, the GNU General Public License 3.0, in uBlock-Origin-LICENSE.txt.
+Its source: https://github.com/gorhill/uBlock/tree/UBLOCK_VERSION
+You can switch it off or remove it under Add-ons in the browser's menu.
+
+The name Hidelark is written in Atkinson Hyperlegible Next, by the Braille Institute,
+under the SIL Open Font License 1.1: https://openfontlicense.org

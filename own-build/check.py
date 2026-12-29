@@ -19,12 +19,13 @@ import apply  # noqa: E402
 import browser  # noqa: E402
 from visit import Marionette, addon_address, open_tab  # noqa: E402
 
+AD_BLOCKER = "uBlock0@raymondhill.net"
 FACTS = """
 const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
 const { AppConstants } = ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs");
 const { ContentBlockingPrefs } = ChromeUtils.importESModule(
   "moz-src:///browser/components/protections/ContentBlockingPrefs.sys.mjs");
-const [id, names, done] = arguments;
+const [id, blockerId, names, done] = arguments;
 (async () => {
   const defaults = Services.prefs.getDefaultBranch("");
   const read = (branch, name) => ({
@@ -34,6 +35,7 @@ const [id, names, done] = arguments;
   })[branch.getPrefType(name)]?.() ?? null;
   const addon = await AddonManager.getAddonByID(id);
   const policy = WebExtensionPolicy.getByID(id);
+  const blocker = await AddonManager.getAddonByID(blockerId);
   done({
     name: Services.appinfo.name, vendor: Services.appinfo.vendor, version: Services.appinfo.version,
     title: Services.strings.createBundle("chrome://branding/locale/brand.properties")
@@ -42,6 +44,10 @@ const [id, names, done] = arguments;
     profile: Services.dirsvc.get("ProfD", Ci.nsIFile).path,
     button: addon && { active: addon.isActive, builtin: addon.isBuiltin, version: addon.version,
       privateWindows: policy.privateBrowsingAllowed },
+    adBlocker: blocker && { version: blocker.version, active: blocker.isActive,
+      signed: blocker.signedState === AddonManager.SIGNEDSTATE_SIGNED,
+      removable: Boolean(blocker.permissions & AddonManager.PERM_CAN_UNINSTALL),
+      updates: AddonManager.shouldAutoUpdate(blocker) },
     strictBlocking: ContentBlockingPrefs.prefsMatch("strict"),
     signing: AppConstants.MOZ_REQUIRE_SIGNING, updater: AppConstants.MOZ_UPDATER,
     crashReporter: AppConstants.MOZ_CRASHREPORTER, telemetry: AppConstants.MOZ_TELEMETRY_REPORTING,
@@ -94,7 +100,7 @@ def main():
             expected = apply.settings()
             control.call("Marionette:SetContext", value="chrome")
             facts = control.call("WebDriver:ExecuteAsyncScript", script=FACTS,
-                                 args=[browser.ADDON_ID, list(expected)])["value"]
+                                 args=[browser.ADDON_ID, AD_BLOCKER, list(expected)])["value"]
             stranger = Path(home) / "stranger.xpi"
             with zipfile.ZipFile(stranger, "w") as package:
                 package.writestr("manifest.json", json.dumps({
@@ -127,7 +133,9 @@ def main():
     for name, value in wrong.items():
         print(f"  {name}: {value}")
     button = facts.get("button") or {}
-    good = (not wrong and facts.get("strictBlocking") and facts.get("name") == "Hidelark" and button.get("active") and button.get("builtin")
+    blocker = facts.get("adBlocker") or {}
+    good = (all(blocker.get(fact) for fact in ("active", "signed", "removable", "updates"))
+            and not facts.get("popups") and not wrong and facts.get("strictBlocking") and facts.get("name") == "Hidelark" and button.get("active") and button.get("builtin")
             and not button.get("privateWindows") and facts["unsigned add-on"] == "refused"
             and "Hidelark" not in facts["agent"])
     return 0 if good else 1

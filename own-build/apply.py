@@ -105,22 +105,23 @@ def add_name_and_icon(source):
         path.write_text(text.replace("https://nightly.mozilla.org", ""), encoding="utf-8")
 
     with tempfile.TemporaryDirectory() as folder:
-        # The last picture in the icon file is the largest.
-        big = Path(folder) / "eye.png"
-        subprocess.run(["convert", f"{PROJECT / 'icon.ico'}[6]", str(big)], check=True)
-        for path in branding.glob("**/*.png"):
-            size = subprocess.run(["identify", "-format", "%wx%h", str(path)],
-                                  check=True, capture_output=True, text=True).stdout
-            subprocess.run(["convert", str(big), "-resize", size, "-background", "none",
-                            "-gravity", "center", "-extent", size, str(path)], check=True)
-    for name in ("firefox.ico", "firefox64.ico", "pbmode.ico", "newtab.ico", "newwindow.ico"):
+        for icon, private in ((PROJECT / "icon.ico", False), (HERE / "private.ico", True)):
+            # The last picture in the icon file is the largest.
+            big = Path(folder) / "big.png"
+            subprocess.run(["convert", f"{icon}[6]", str(big)], check=True)
+            for path in branding.glob("**/*.png"):
+                if ("private" in path.name.lower()) != private:
+                    continue
+                size = subprocess.run(["identify", "-format", "%wx%h", str(path)],
+                                      check=True, capture_output=True, text=True).stdout
+                subprocess.run(["convert", str(big), "-resize", size, "-background", "none",
+                                "-gravity", "center", "-extent", size, str(path)], check=True)
+    for name in ("firefox.ico", "firefox64.ico", "newtab.ico", "newwindow.ico"):
         shutil.copy(PROJECT / "icon.ico", branding / name)
-    shutil.copy(PROJECT / "addon/eye.svg", branding / "content/about-logo.svg")
-    wordmark = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60">'
-                '<text x="0" y="45" font-family="sans-serif" font-size="46" font-weight="600" '
-                'fill="context-fill">Hidelark</text></svg>\n')
+    shutil.copy(HERE / "private.ico", branding / "pbmode.ico")
+    shutil.copy(PROJECT / "addon/icon.svg", branding / "content/about-logo.svg")
     for name in ("about-wordmark.svg", "firefox-wordmark.svg"):
-        (branding / "content" / name).write_text(wordmark, encoding="utf-8")
+        shutil.copy(HERE / "wordmark.svg", branding / "content" / name)
 
     # Windows shows these when you look at the properties of the program.
     replace(source / "browser/app/module.ver", "WIN32_MODULE_TRADEMARKS=Firefox is a Trademark of The Mozilla Foundation.",
@@ -149,6 +150,76 @@ def add_name_and_icon(source):
             'imply_option("MOZ_APP_UA_NAME", "Firefox")')
 
 
+# Firefox's purples and our greens. Each pair is equally bright, so text stays as easy to read.
+GREENS = {
+    "violet-0": "#e8f2ee", "violet-10": "#d5e7df", "violet-20": "#b1d2c5", "violet-30": "#81b7a3",
+    "violet-40": "#4d9880", "violet-50": "#287760", "violet-60": "#125a46", "violet-70": "#103f32",
+    "violet-80": "#0f2820", "violet-90": "#101815",
+    "violet-desaturated-0": "#eef2f0", "violet-desaturated-10": "#dbe7e2",
+    "violet-desaturated-20": "#bfd1ca", "violet-desaturated-30": "#9db6ac",
+    "violet-desaturated-40": "#78968a", "violet-desaturated-50": "#56756a",
+    "violet-desaturated-60": "#3c584e", "violet-desaturated-70": "#243e35",
+    "violet-desaturated-80": "#122821", "violet-desaturated-90": "#051812",
+}
+
+
+def add_colours(source):
+    tokens = source / "toolkit/themes/shared/design-system/dist"
+    path = tokens / "tokens-shared.css"
+    text = path.read_text(encoding="utf-8")
+    for name, green in GREENS.items():
+        text, count = re.subn(rf"(--color-{name}: )#[0-9a-f]{{6}};", rf"\g<1>{green};", text)
+        if count != 1:
+            sys.exit(f"{path}: expected to find the colour {name} once, found it {count} times.")
+    path.write_text(text, encoding="utf-8")
+    for name in ("tokens-shared.css", "tokens-platform.css"):
+        path = tokens / name
+        text = path.read_text(encoding="utf-8")
+        if "rgba(117, 102, 159," not in text:
+            sys.exit(f"{path}: Firefox's button colours have changed.")
+        text = text.replace("rgba(117, 102, 159,", "rgba(86, 117, 106,")
+        path.write_text(text.replace("rgba(182, 170, 217,", "rgba(157, 182, 172,"), encoding="utf-8")
+
+    # Private windows take their colours from this list while the browser is being compiled.
+    path = tokens.parent / "src/tokens/base/color.nova.tokens.json"
+    colours = json.loads(path.read_text(encoding="utf-8"))
+    for name, green in GREENS.items():
+        family, step = name.rsplit("-", 1)
+        colours[family][step]["value"] = green
+    path.write_text(json.dumps(colours, indent=2) + "\n", encoding="utf-8")
+    replace(source / "browser/themes/addons/privatewindow/manifest.in.json",
+            "rgba(182,170,217,0.4)", "rgba(157,182,172,0.4)")
+
+    shared = source / "browser/themes/shared"
+    # The line around the open tab goes from purple to orange.
+    replace(shared / "tabbrowser/tab.tokens.css",
+            "--tab-border-color-selected-trailing: var(--color-orange-30);",
+            "--tab-border-color-selected-trailing: var(--color-violet-20);")
+    replace(shared / "browser-shared.css", "    fill: #7338e2;\n", "    fill: #1f5a4b;\n")
+    replace(source / "browser/branding/hidelark/content/aboutDialog.css", "#130829", "#08211a")
+    replace(source / "browser/branding/hidelark/content/aboutDialog.css",
+            "hsla(235, 43%, 10%, 0.5)", "rgba(0, 0, 0, 0.25)")
+
+    # Mozilla's mask and fox drawings, in the places people see every day.
+    private = shared / "privatebrowsing"
+    for name in ("favicon.svg", "pbm-logo.svg"):
+        shutil.copy(HERE / "private.svg", private / name)
+    (private / "fox-tail.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>\n', encoding="utf-8")
+    for name in ("sidebar/firefox.svg", "icons/window-firefox.svg"):
+        shutil.copy(HERE / "glyph.svg", shared / name)
+
+
+def fix_texts(source):
+    """Texts that would say Mozilla made this browser, or call it Firefox."""
+    about = source / "browser/locales/en-US/browser/aboutDialog.ftl"
+    replace(about, "community-2 = { -brand-short-name } is designed by <label",
+            "community-2 = { -brand-short-name } is built from Firefox, which is designed by <label")
+    replace(about, 'helpus = Want to help? <label', 'helpus = Want to help { -vendor-short-name }? <label')
+    errors = source / "browser/locales/en-US/chrome/overrides/appstrings.properties"
+    text = errors.read_text(encoding="utf-8")
+    errors.write_text(re.sub(r"\bFirefox\b", "Hidelark", text), encoding="utf-8")
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -158,6 +229,8 @@ def main():
     if (source / "browser/branding/hidelark").exists():
         sys.exit("This copy already has the Hidelark changes. Undo them first: git reset --hard && git clean -fd browser")
     add_name_and_icon(source)
+    add_colours(source)
+    fix_texts(source)
     add_settings(source)
     set_strict_blocking(source)
     add_button(source)

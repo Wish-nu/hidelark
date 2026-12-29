@@ -26,7 +26,7 @@ Run this once in the folder:
 py browser.py --make-shortcut
 ```
 
-It puts **Hidelark** on your desktop, with a green eye. Double-click it to open the browser without a terminal. If the browser is already open, you get another window. Any options you add, such as `--look-alike`, are kept in the shortcut. If you move the folder, run the command again. To remove the shortcut, delete it.
+It puts **Hidelark** on your desktop, with a lark whose eyes are covered. Double-click it to open the browser without a terminal. If the browser is already open, you get another window. Any options you add, such as `--look-alike`, are kept in the shortcut. If you move the folder, run the command again. To remove the shortcut, delete it.
 
 ### See what it changes
 

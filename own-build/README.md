@@ -10,7 +10,9 @@ For everyday browsing, keep using `browser.py`. This build does not update itsel
 
 | Part | Change |
 |---|---|
-| Name and icon | Hidelark and the eye, in place of Firefox's |
+| Name and icon | Hidelark and a lark with covered eyes, in place of Firefox's. Private windows have a darker one |
+| Colours | Green in place of Firefox's purple, at the same brightness so text stays readable |
+| Ad blocker | [uBlock Origin](https://github.com/gorhill/uBlock), unchanged and signed by Mozilla. You can switch it off or remove it, and it updates itself |
 | Settings | Everything in `settings.json`, as built-in defaults you can still change |
 | Tracker blocking | Set to strict at the first start |
 | Start page and eye button | Part of the browser, with no question about keeping them. Not active in private windows, as before |
@@ -19,7 +21,7 @@ For everyday browsing, keep using `browser.py`. This build does not update itsel
 | Welcome tour, updater, crash reports | Left out |
 | Name told to websites | Still "Firefox", because our own name would make you easy to recognise |
 
-`apply.py` makes all of these changes. It stops if a new Firefox version has moved something it expects.
+`add-extras.sh` adds the ad blocker to the finished program. `apply.py` makes all the other changes. It stops if a new Firefox version has moved something it expects.
 
 ## Build the Windows installer
 
@@ -86,8 +88,9 @@ Two mistakes turned up on the way, and both are fixed. The first build told ever
 - **Be the default browser.** The installer does not offer it to Windows as a choice.
 - **Run on macOS.** Only Linux and Windows were built.
 - **Stop contacting Mozilla.** At start-up it still looked up Mozilla's servers for block lists and other settings, push messages and location, over encrypted DNS.
-- **Drop every trace of Firefox.** A few help texts still say Firefox, and some links go to Mozilla.
+- **Block ads in private windows from the start.** Firefox keeps add-ons out of them. To allow it, open Add-ons, choose uBlock Origin and set **Run in Private Windows** to Allow.
+- **Drop every trace of Firefox.** A few help texts still say Firefox, some pages still show its fox, and some links go to Mozilla.
 
-The Windows installer carries every change made to Mozilla's files, as its licence asks. The Linux file does not, so do not share that one without `hidelark-changes.patch`.
+The Windows installer and the Linux file both carry every change made to Mozilla's files, as its licence asks, and the ad blocker's licence.
 
 Not tested: real websites, video services with copy protection, and everyday use over days. The trial machine could only reach the lab's made-up sites.

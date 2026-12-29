@@ -26,4 +26,12 @@ echo "mk_add_options MOZ_OBJDIR=$work/obj" >> "$work/mozconfig"
 export MOZCONFIG=$work/mozconfig
 ./mach build
 ./mach package
+if [ "${HIDELARK_TARGET:-linux}" = linux ]; then
+  # Open the finished file, add the ad blocker and the licence files, and close it again.
+  archive=$(ls "$work"/obj/dist/hidelark-*.tar.xz)
+  rm -rf "$work/linux" && mkdir "$work/linux"
+  tar -xJf "$archive" -C "$work/linux"
+  "$here/add-extras.sh" "$work/linux/hidelark" "$work/hidelark-changes.patch"
+  tar -cJf "$archive" -C "$work/linux" hidelark
+fi
 echo "Finished. The program is in $work/obj/dist"

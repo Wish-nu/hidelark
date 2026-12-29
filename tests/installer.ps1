@@ -8,7 +8,8 @@ $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Hidelark'
 
 $run = Start-Process $Setup '/S' -Wait -PassThru
 if ($run.ExitCode -ne 0) { throw "Setup ended with $($run.ExitCode)" }
-foreach ($path in @("$program\hidelark.exe", "$program\SOURCE.txt", "$program\hidelark-changes.patch", $key) + $links) {
+foreach ($path in @("$program\hidelark.exe", "$program\SOURCE.txt", "$program\hidelark-changes.patch",
+                    "$program\uBlock-Origin-LICENSE.txt", $key) + $links) {
   if (-not (Test-Path $path)) { throw "Missing after installing: $path" }
 }
 (Get-Item "$program\hidelark.exe").VersionInfo | Format-List FileDescription, CompanyName, LegalTrademarks, ProductVersion

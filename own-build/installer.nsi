@@ -1,6 +1,6 @@
 ; Installs Hidelark for the current Windows user. It needs no administrator rights and leaves
 ; Firefox and its settings alone.
-; Build: makensis -DVERSION=162.0.2 -DPROGRAM=folder -DCHANGES=file.patch -DOUTPUT=Setup.exe installer.nsi
+; Build: makensis -DVERSION=162.0.2 -DPROGRAM=folder -DOUTPUT=Setup.exe installer.nsi
 Unicode true
 !include MUI2.nsh
 !include x64.nsh
@@ -22,7 +22,7 @@ VIAddVersionKey LegalCopyright "Built from Firefox source code, MPL 2.0. Not mad
 !define MUI_ICON "..\icon.ico"
 !define MUI_UNICON "..\icon.ico"
 !define MUI_WELCOMEPAGE_TITLE "Install Hidelark"
-!define MUI_WELCOMEPAGE_TEXT "A private browser built from Firefox's source code. It is not made or endorsed by Mozilla.$\r$\n$\r$\nThis is a trial version:$\r$\n$\r$\n- It does not update itself. Install a new version when there is one, because old browsers have known security holes.$\r$\n- It does not warn you about dangerous websites the way Firefox does."
+!define MUI_WELCOMEPAGE_TEXT "A private browser built from Firefox's source code. It is not made or endorsed by Mozilla.$\r$\n$\r$\nIt comes with the ad blocker uBlock Origin, which you can switch off or remove.$\r$\n$\r$\nThis is a trial version:$\r$\n$\r$\n- It does not update itself. Install a new version when there is one, because old browsers have known security holes.$\r$\n- It does not warn you about dangerous websites the way Firefox does."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\hidelark.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open Hidelark"
 !insertmacro MUI_PAGE_WELCOME
@@ -59,8 +59,6 @@ Section
   RMDir /r "$INSTDIR"
   SetOutPath "$INSTDIR"
   File /r "${PROGRAM}/*"
-  File "/oname=hidelark-changes.patch" "${CHANGES}"
-  File "SOURCE.txt"
   CreateShortcut "$SMPROGRAMS\Hidelark.lnk" "$INSTDIR\hidelark.exe"
   ; The older version's shortcut has the same name on the desktop, so give this one its own.
   CreateShortcut "$DESKTOP\Hidelark Browser.lnk" "$INSTDIR\hidelark.exe"
