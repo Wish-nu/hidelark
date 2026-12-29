@@ -30,7 +30,7 @@ For everyday browsing, keep using `browser.py`. This build does not update itsel
 | Windows | `Hidelark-Setup-162.0.2.exe` |
 | Linux, 64-bit Intel or AMD | `Hidelark-Linux-162.0.2-x86_64.tar.xz` |
 
-Both are on this repository's Releases page. On Linux, run these where you downloaded the file:
+The Windows file is on this repository's Releases page. The Linux file is on the [`linux-download`](https://github.com/Wish-nu/hidelark/tree/linux-download) branch. On Linux, run these where you downloaded the file:
 
 ```bash
 tar -xf Hidelark-Linux-162.0.2-x86_64.tar.xz
